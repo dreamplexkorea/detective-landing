@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나를 찾는 수사관 — 드림플렉스</title>
+<meta name="description" content="수업이 아니라 사건 파일입니다. 6차시 몰입형 진로탐색 프로그램. 일반 교실에서 바로 운영 가능.">
+<meta property="og:title" content="나를 찾는 수사관 | 드림플렉스">
+<meta property="og:description" content="학생은 신입 수사관이 되어 6차시에 걸친 정밀 단서 채집 임무를 수행합니다.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+
+<style>
+/* ================================================================
+   0. RESET & DESIGN TOKENS
+   ================================================================ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  /* Background */
+  --bg-deep:    #060a12;
+  --bg-dark:    #0a0f1a;
+  --bg-navy:    #101827;
+  --bg-surface: rgba(255,255,255,0.03);
+  --bg-surface-hover: rgba(255,255,255,0.06);
+  /* Brand */
+  --red:        #c0392b;
+  --red-bright: #e63946;
+  --red-glow:   rgba(230,57,70,0.35);
+  --yellow:     #f4d35e;
+  --yellow-dim: #c9a82e;
+  /* Paper */
+  --paper:      #eceadd;
+  --paper-dark: #d8d0be;
+  --folder:     #d8b786;
+  /* Text */
+  --text-white: #f0ece3;
+  --text-60:    rgba(240,236,227,0.6);
+  --text-40:    rgba(240,236,227,0.4);
+  --text-dark:  #1a1a1a;
+  /* Border */
+  --border:     rgba(255,255,255,0.06);
+  --border-hover:rgba(255,255,255,0.12);
+  /* Typography */
+  --ff-sans:  'Pretendard','Noto Sans KR',system-ui,sans-serif;
+  --ff-mono:  'Courier Prime','Courier New',monospace;
+  /* Spacing */
+  --section-py: clamp(120px, 14vh, 180px);
+  --container:  1100px;
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:var(--ff-sans);
+  background:var(--bg-deep);
+  color:var(--text-white);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--red-bright);color:#fff}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px}
+
+/* ================================================================
+   1. GLOBAL ELEMENTS — Nav, Scroll Progress, Floating CTA
+   ================================================================ */
+
+/* -- Scroll Progress -- */
+.scroll-progress{
+  position:fixed;top:0;left:0;width:0%;height:3px;
+  background:linear-gradient(90deg,var(--red-bright),var(--yellow));
+  z-index:9999;pointer-events:none;
+}
+
+/* -- Navigation -- */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:64px;
+  padding:0 60px;display:flex;align-items:center;justify-content:space-between;
+  z-index:100;transition:background .4s,backdrop-filter .4s,border-color .4s;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(10,15,26,0.92);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom-color:rgba(255,255,255,0.04);
+}
+.nav-logo{
+  font-family:var(--ff-mono);font-size:12px;font-weight:700;
+  letter-spacing:.15em;color:var(--text-60);text-transform:uppercase;
+}
+.nav-logo b{color:var(--red-bright);font-weight:700}
+.nav-links{display:flex;gap:28px;list-style:none;align-items:center}
+.nav-links a{
+  font-family:var(--ff-mono);font-size:11px;font-weight:700;
+  letter-spacing:.1em;color:var(--text-40);text-transform:uppercase;
+  transition:color .25s;
+}
+.nav-links a:hover{color:var(--text-white)}
+.nav-cta-btn{
+  padding:7px 18px;background:var(--red-bright);color:#fff !important;
+  border-radius:6px;font-size:11px;letter-spacing:.06em;
+  transition:transform .2s var(--ease-out),box-shadow .2s;
+}
+.nav-cta-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 20px var(--red-glow);
+}
+
+/* -- Floating CTA -- */
+.floating-cta{
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  padding:14px 28px;background:var(--red-bright);color:#fff;
+  font-size:15px;font-weight:800;border-radius:999px;
+  box-shadow:0 8px 32px var(--red-glow);
+  opacity:0;transform:translateY(20px);pointer-events:none;
+  transition:transform .2s var(--ease-out),box-shadow .3s;
+}
+.floating-cta.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.floating-cta:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(230,57,70,0.55);
+}
+.floating-cta-pulse{
+  animation:cta-pulse 2.5s ease-in-out infinite;
+}
+@keyframes cta-pulse{
+  0%,100%{box-shadow:0 8px 32px var(--red-glow)}
+  50%{box-shadow:0 8px 48px rgba(230,57,70,0.55)}
+}
+
+/* ================================================================
+   2. SECTION: HERO
+   ================================================================ */
+.hero{
+  position:relative;height:100vh;min-height:740px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 25% 45%,rgba(30,58,95,0.4) 0%,transparent 55%),
+    radial-gradient(ellipse at 75% 30%,rgba(192,57,43,0.12) 0%,transparent 45%),
+    var(--bg-deep);
+}
+.hero-noise{
+  position:absolute;inset:0;opacity:.035;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:64px 64px;
+}
+.hero-watermark{
+  position:absolute;
+  font-family:var(--ff-mono);font-size:clamp(100px,14vw,200px);font-weight:700;
+  color:rgba(255,255,255,.012);letter-spacing:.25em;
+  transform:rotate(-15deg);white-space:nowrap;
+  pointer-events:none;user-select:none;
+}
+.hero-content{
+  position:relative;z-index:2;text-align:center;
+  max-width:860px;padding:0 40px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 20px;border:1px solid rgba(230,57,70,.35);border-radius:999px;
+  margin-bottom:36px;opacity:0;transform:translateY(20px);
+}
+.hero-badge-dot{
+  width:8px;height:8px;background:var(--red-bright);border-radius:50%;
+  animation:dot-pulse 2s ease-in-out infinite;
+}
+@keyframes dot-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(230,57,70,.5)}
+  50%{box-shadow:0 0 0 6px rgba(230,57,70,0)}
+}
+.hero-badge-text{
+  font-family:var(--ff-mono);font-size:11px;font-weight:700;
+  letter-spacing:.15em;color:var(--red-bright);text-transform:uppercase;
+}
+.hero-file-no{
+  font-family:var(--ff-mono);font-size:13px;color:var(--text-40);
+  letter-spacing:.25em;margin-bottom:28px;
+  opacity:0;transform:translateY(16px);
+  overflow:hidden;white-space:nowrap;
+}
+.hero-title{
+  font-size:clamp(42px,5.5vw,68px);font-weight:900;
+  line-height:1.15;letter-spacing:-.03em;
+  margin-bottom:20px;opacity:0;transform:translateY(24px);
+}
+.hero-title .accent{position:relative;display:inline-block}
+.hero-title .accent::after{
+  content:'';position:absolute;
+  bottom:2px;left:-6px;right:-6px;height:35%;
+  background:var(--red-bright);opacity:.3;z-index:-1;
+  transform:skewX(-2deg);border-radius:2px;
+}
+.hero-sub{
+  font-size:19px;font-weight:400;line-height:1.75;
+  color:var(--text-60);max-width:620px;margin:0 auto 52px;
+  opacity:0;transform:translateY(18px);
+}
+.hero-stats{
+  display:flex;justify-content:center;gap:64px;
+  opacity:0;transform:translateY(18px);
+}
+.hero-stat-val{
+  font-family:var(--ff-mono);font-size:44px;font-weight:700;
+  color:var(--yellow);line-height:1;
+}
+.hero-stat-label{
+  font-family:var(--ff-mono);font-size:10px;color:var(--text-40);
+  letter-spacing:.14em;margin-top:8px;text-transform:uppercase;
+}
+.scroll-cue{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;
+}
+.scroll-cue span{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:.2em;
+  color:var(--text-40);text-transform:uppercase;
+}
+.scroll-cue-line{
+  width:1px;height:36px;
+  background:linear-gradient(to bottom,var(--text-40),transparent);
+  animation:scroll-float 2.2s ease-in-out infinite;
+}
+@keyframes scroll-float{
+  0%,100%{transform:translateY(0);opacity:1}
+  50%{transform:translateY(10px);opacity:.4}
+}
+
+/* ================================================================
+   3. SECTION: SHARED
+   ================================================================ */
+.section{
+  padding:var(--section-py) 80px;
+  position:relative;
+}
+.section-inner{
+  max-width:var(--container);margin:0 auto;
+}
+.section-label{
+  font-family:var(--ff-mono);font-size:11px;font-weight:700;
+  letter-spacing:.2em;color:var(--red-bright);text-transform:uppercase;
+  margin-bottom:14px;
+}
+.section-title{
+  font-size:clamp(32px,4vw,50px);font-weight:900;
+  line-height:1.2;letter-spacing:-.025em;margin-bottom:18px;
+}
+.section-desc{
+  font-size:17px;line-height:1.75;color:var(--text-60);
+  max-width:580px;margin-bottom:56px;
+}
+
+/* ================================================================
+   4. SECTION: ROLE TRANSFORM
+   ================================================================ */
+.roles{overflow:hidden}
+.role-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+}
+.role-card{
+  position:relative;perspective:900px;height:300px;
+  opacity:0;transform:translateY(50px);
+}
+.role-card-inner{
+  position:relative;width:100%;height:100%;
+  transition:transform .8s var(--ease-out);
+  transform-style:preserve-3d;
+}
+.role-card.flipped .role-card-inner{transform:rotateY(180deg)}
+.role-card-face{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:28px 20px;text-align:center;
+}
+/* Front */
+.role-front{
+  background:var(--bg-surface);border:1px solid var(--border);
+}
+.role-front .r-icon{
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,.05);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:20px;
+}
+.role-front .r-tag{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:.15em;
+  color:var(--text-40);text-transform:uppercase;margin-bottom:8px;
+}
+.role-front .r-name{
+  font-size:28px;font-weight:800;
+  color:rgba(255,255,255,.35);
+  text-decoration:line-through;
+  text-decoration-color:var(--red-bright);
+  text-decoration-thickness:3px;
+}
+/* Back */
+.role-back{
+  transform:rotateY(180deg);
+  background:linear-gradient(145deg,var(--red-bright) 0%,#a02030 100%);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 20px 60px var(--red-glow);
+}
+.role-back .r-tag{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:.15em;
+  color:rgba(255,255,255,.65);text-transform:uppercase;margin-bottom:8px;
+}
+.role-back .r-name{
+  font-size:24px;font-weight:900;color:#fff;margin-bottom:10px;
+}
+.role-back .r-desc{
+  font-size:13px;line-height:1.6;color:rgba(255,255,255,.8);
+}
+/* Arrow */
+.role-arrow{
+  position:absolute;top:50%;left:50%;z-index:10;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--bg-dark);border:2px solid var(--red-bright);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-mono);font-size:16px;color:var(--red-bright);
+  transform:translate(-50%,-50%);
+  transition:background .3s,color .3s,transform .5s var(--ease-out);
+  opacity:0;cursor:pointer;
+}
+.role-card.flipped .role-arrow{
+  background:var(--red-bright);color:#fff;
+  transform:translate(-50%,-50%) rotate(180deg);
+}
+
+/* ================================================================
+   5. SECTION: COMPARISON
+   ================================================================ */
+.comparison{
+  background:var(--bg-navy);overflow:hidden;
+}
+.comparison::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 80% 20%,rgba(244,211,94,.04) 0%,transparent 50%),
+    radial-gradient(ellipse at 20% 80%,rgba(230,57,70,.04) 0%,transparent 50%);
+}
+.comp-grid{
+  display:flex;flex-direction:column;gap:0;
+  max-width:960px;margin:0 auto;
+}
+.comp-row{
+  display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;
+  padding:44px 0;border-bottom:1px solid rgba(255,255,255,.04);
+  opacity:0;transform:translateY(28px);
+}
+.comp-row:last-child{border-bottom:none}
+.comp-old{text-align:right;padding-right:36px}
+.comp-old-tag{
+  display:block;font-family:var(--ff-mono);font-size:10px;
+  letter-spacing:.14em;color:var(--text-40);text-transform:uppercase;margin-bottom:6px;
+}
+.comp-old-text{
+  font-size:21px;font-weight:700;color:rgba(255,255,255,.3);
+  text-decoration:line-through;text-decoration-thickness:2px;
+  text-decoration-color:rgba(255,255,255,.15);
+}
+.comp-arrow{display:flex;align-items:center;justify-content:center}
+.comp-arrow-icon{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--red-bright);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 28px var(--red-glow);
+  font-size:18px;color:#fff;transform:scale(0);
+}
+.comp-new{padding-left:36px}
+.comp-new-tag{
+  display:block;font-family:var(--ff-mono);font-size:10px;
+  letter-spacing:.14em;color:var(--red-bright);text-transform:uppercase;margin-bottom:6px;
+}
+.comp-new-text{font-size:21px;font-weight:900;color:#fff}
+.comp-new-desc{font-size:13px;color:var(--text-40);margin-top:5px;line-height:1.5}
+
+/* ================================================================
+   6. SECTION: 6-SESSION ROADMAP
+   ================================================================ */
+.roadmap{overflow:hidden}
+.roadmap-progress-track{
+  position:absolute;top:0;left:40px;width:3px;height:100%;
+  background:rgba(255,255,255,.04);border-radius:2px;
+}
+.roadmap-progress-fill{
+  width:100%;height:0%;border-radius:2px;
+  background:linear-gradient(to bottom,var(--red-bright),var(--yellow));
+}
+.rm-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:36px;
+  position:relative;
+}
+.rm-grid::before{
+  content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;
+  transform:translateX(-50%);
+  background:repeating-linear-gradient(
+    to bottom,rgba(255,255,255,.07) 0 8px,transparent 8px 18px);
+}
+.case-card{
+  position:relative;padding:32px;border-radius:14px;
+  background:var(--bg-surface);border:1px solid var(--border);
+  transition:border-color .35s,box-shadow .35s,background .35s;
+  opacity:0;transform:translateY(44px);
+}
+.case-card:hover{
+  border-color:var(--border-hover);
+  box-shadow:0 12px 36px rgba(0,0,0,.35);
+  background:var(--bg-surface-hover);
+}
+.case-card:nth-child(even){margin-top:56px}
+.case-step{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px}
+.case-step-num{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-mono);font-size:13px;font-weight:700;
+}
+.case-step-label{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+}
+/* Progressive step colors */
+.case-card[data-step="1"] .case-step-num{background:#334155;color:#94a3b8}
+.case-card[data-step="1"] .case-step-label{color:#64748b}
+.case-card[data-step="2"] .case-step-num{background:#475569;color:#cbd5e1}
+.case-card[data-step="2"] .case-step-label{color:#94a3b8}
+.case-card[data-step="3"] .case-step-num{background:#64748b;color:#e2e8f0}
+.case-card[data-step="3"] .case-step-label{color:#cbd5e1}
+.case-card[data-step="4"] .case-step-num{background:rgba(230,57,70,.18);color:#ee8088}
+.case-card[data-step="4"] .case-step-label{color:#ee8088}
+.case-card[data-step="5"] .case-step-num{background:rgba(230,57,70,.28);color:var(--red-bright)}
+.case-card[data-step="5"] .case-step-label{color:var(--red-bright)}
+.case-card[data-step="6"] .case-step-num{background:var(--red-bright);color:#fff}
+.case-card[data-step="6"] .case-step-label{color:var(--red-bright)}
+.case-card[data-step="6"]{
+  border-color:rgba(230,57,70,.25);
+  box-shadow:0 0 48px rgba(230,57,70,.08);
+}
+.case-title{font-size:22px;font-weight:900;margin-bottom:8px;letter-spacing:-.02em}
+.case-action{font-size:14px;line-height:1.65;color:var(--text-60);margin-bottom:14px}
+.case-evidence{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  font-family:var(--ff-mono);font-size:10px;font-weight:700;
+  color:var(--text-40);letter-spacing:.04em;
+}
+.case-bar{margin-top:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.05);overflow:hidden}
+.case-bar-fill{height:100%;border-radius:2px;width:0%}
+.case-card[data-step="1"] .case-bar-fill{background:#64748b}
+.case-card[data-step="2"] .case-bar-fill{background:#94a3b8}
+.case-card[data-step="3"] .case-bar-fill{background:#cbd5e1}
+.case-card[data-step="4"] .case-bar-fill{background:#ee8088}
+.case-card[data-step="5"] .case-bar-fill{background:var(--red-bright)}
+.case-card[data-step="6"] .case-bar-fill{background:linear-gradient(90deg,var(--red-bright),var(--yellow))}
+
+/* ================================================================
+   7. SECTION: IMMERSION HARDWARE
+   ================================================================ */
+.hardware{background:var(--bg-dark)}
+.hw-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  max-width:960px;margin:0 auto;
+}
+.hw-card{
+  padding:28px;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg-surface);text-align:center;
+  opacity:0;transform:translateX(-60px) rotate(-3deg);
+  transition:border-color .3s,transform .3s var(--ease-out);
+}
+.hw-card:hover{border-color:rgba(244,211,94,.25);transform:translateY(-4px) rotate(0deg) !important}
+.hw-icon{font-size:36px;margin-bottom:14px}
+.hw-name{font-size:15px;font-weight:800;margin-bottom:5px}
+.hw-desc{font-size:12px;color:var(--text-40);line-height:1.55}
+
+/* ================================================================
+   8. SECTION: PHOTO GALLERY (NEW)
+   ================================================================ */
+.gallery{
+  background:var(--bg-deep);overflow:hidden;
+}
+.gallery-strip-wrap{
+  overflow:hidden;position:relative;
+  margin-top:48px;
+}
+.gallery-strip{
+  display:flex;gap:20px;
+  /* width set by JS for horizontal scroll */
+}
+.gallery-item{
+  flex:0 0 auto;width:380px;height:260px;
+  border-radius:12px;overflow:hidden;position:relative;
+  border:1px solid var(--border);
+  opacity:0;transform:translateX(120px);
+}
+.gallery-item img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .5s var(--ease-out),filter .5s;
+  filter:brightness(.88) contrast(1.05);
+}
+.gallery-item:hover img{
+  transform:scale(1.06);filter:brightness(1) contrast(1);
+}
+.gallery-item::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:50%;
+  background:linear-gradient(to top,rgba(0,0,0,.55),transparent);
+  pointer-events:none;opacity:0;transition:opacity .4s;
+}
+.gallery-item:hover::after{opacity:1}
+.gallery-caption{
+  position:absolute;bottom:14px;left:16px;z-index:2;
+  font-family:var(--ff-mono);font-size:11px;font-weight:700;
+  color:rgba(255,255,255,.85);letter-spacing:.06em;
+  opacity:0;transform:translateY(8px);transition:all .4s;
+}
+.gallery-item:hover .gallery-caption{opacity:1;transform:translateY(0)}
+
+/* ================================================================
+   9. SECTION: PROOF / SAFETY
+   ================================================================ */
+.proof{
+  background:linear-gradient(180deg,var(--bg-dark) 0%,var(--bg-navy) 100%);
+}
+.proof-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:28px;
+}
+.proof-card{
+  padding:36px 28px;border-radius:14px;
+  background:var(--bg-surface);border:1px solid var(--border);
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(36px);
+  transition:border-color .35s,box-shadow .35s;
+}
+.proof-card:hover{
+  border-color:rgba(244,211,94,.2);
+  box-shadow:0 10px 36px rgba(0,0,0,.3);
+}
+.proof-icon{font-size:32px;margin-bottom:20px}
+.proof-label{
+  font-family:var(--ff-mono);font-size:10px;letter-spacing:.15em;
+  color:var(--yellow);text-transform:uppercase;margin-bottom:10px;
+}
+.proof-title{font-size:20px;font-weight:900;margin-bottom:10px;letter-spacing:-.01em}
+.proof-body{font-size:14px;line-height:1.7;color:var(--text-60)}
+.proof-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.proof-chip{
+  padding:4px 11px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  font-size:11px;font-weight:700;color:var(--text-40);
+}
+/* Endorsement */
+.endorsement{
+  max-width:640px;margin:56px auto 0;text-align:center;
+  opacity:0;transform:translateY(20px);
+}
+.endorsement q{
+  font-size:18px;font-style:italic;line-height:1.7;color:var(--text-60);
+  quotes:'"' '"';
+}
+.endorsement cite{
+  display:block;margin-top:12px;font-style:normal;
+  font-family:var(--ff-mono);font-size:12px;color:var(--text-40);
+  letter-spacing:.08em;
+}
+
+/* ================================================================
+   10. SECTION: RESULTS SHOWCASE
+   ================================================================ */
+.results{overflow:hidden}
+.results-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;
+}
+/* Stamp */
+.stamp-area{display:flex;flex-direction:column;align-items:center;gap:40px}
+.case-closed-stamp{
+  font-family:var(--ff-mono);font-size:64px;font-weight:900;
+  color:var(--red-bright);border:5px solid var(--red-bright);
+  padding:12px 40px;letter-spacing:.12em;
+  transform:rotate(-8deg) scale(0);opacity:0;
+  text-shadow:2px 2px 0 rgba(0,0,0,.3);
+  text-align:center;line-height:1.15;
+  position:relative;
+}
+.case-closed-stamp::after{
+  content:'';position:absolute;inset:-4px;
+  border:2px dashed rgba(230,57,70,.35);
+}
+@keyframes stamp-slam{
+  0%{transform:rotate(-8deg) scale(3.5);opacity:0}
+  55%{transform:rotate(-8deg) scale(.92);opacity:1}
+  75%{transform:rotate(-8deg) scale(1.06)}
+  100%{transform:rotate(-8deg) scale(1);opacity:1}
+}
+.stamp-animate{animation:stamp-slam .55s var(--ease-out) forwards}
+/* ID Card */
+.id-card{
+  width:360px;
+  background:linear-gradient(135deg,var(--paper) 0%,var(--paper-dark) 100%);
+  border-radius:10px;padding:28px;color:var(--text-dark);
+  box-shadow:0 16px 52px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);
+  transform:rotateY(-6deg) rotateX(3deg);
+  transition:transform .55s var(--ease-out);opacity:0;
+}
+.id-card:hover{transform:rotateY(0) rotateX(0) translateY(-6px)}
+.id-card-header{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:2px solid var(--red);padding-bottom:10px;margin-bottom:14px;
+}
+.id-card-org{
+  font-family:var(--ff-mono);font-size:10px;font-weight:700;
+  letter-spacing:.14em;color:var(--red);text-transform:uppercase;
+}
+.id-card-badge{
+  width:24px;height:24px;background:var(--yellow);border-radius:50%;
+  border:2px solid var(--yellow-dim);
+}
+.id-card-body{display:flex;gap:16px}
+.id-card-photo{
+  width:72px;height:90px;background:#1a1a1a;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.25);font-size:30px;flex-shrink:0;
+}
+.id-card-info{flex:1}
+.id-card-name{font-size:24px;font-weight:900;color:#0f2744;margin-bottom:6px}
+.id-card-meta{font-family:var(--ff-mono);font-size:10px;color:rgba(0,0,0,.45);line-height:1.8}
+.id-card-rank{
+  margin-top:14px;padding:8px 14px;background:#0f2744;border-radius:6px;text-align:center;
+}
+.id-card-rank-label{
+  font-family:var(--ff-mono);font-size:8px;color:var(--yellow);
+  letter-spacing:.15em;text-transform:uppercase;
+}
+.id-card-rank-value{font-size:16px;font-weight:900;color:#fff;margin-top:3px}
+
+/* Skill Bars */
+.skill-bars{display:flex;flex-direction:column;gap:18px}
+.skill-bar{opacity:0;transform:translateX(28px)}
+.skill-bar-head{display:flex;justify-content:space-between;margin-bottom:7px}
+.skill-bar-name{font-size:14px;font-weight:700}
+.skill-bar-val{font-family:var(--ff-mono);font-size:14px;font-weight:700;color:var(--yellow)}
+.skill-bar-track{height:6px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.skill-bar-fill{height:100%;border-radius:3px;width:0%}
+.skill-bar:nth-child(1) .skill-bar-fill{background:linear-gradient(90deg,var(--red-bright),#ff6b7a)}
+.skill-bar:nth-child(2) .skill-bar-fill{background:linear-gradient(90deg,var(--yellow),#fce588)}
+.skill-bar:nth-child(3) .skill-bar-fill{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.skill-bar:nth-child(4) .skill-bar-fill{background:linear-gradient(90deg,#10b981,#34d399)}
+.skill-bar:nth-child(5) .skill-bar-fill{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+
+/* ================================================================
+   11. SECTION: CTA
+   ================================================================ */
+.cta-section{
+  position:relative;text-align:center;overflow:hidden;
+  padding:var(--section-py) 80px;
+}
+.cta-section::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 50%,rgba(230,57,70,.08) 0%,transparent 55%),
+    var(--bg-navy);
+}
+.cta-inner{position:relative;z-index:2;max-width:680px;margin:0 auto}
+.cta-stamp{
+  font-family:var(--ff-mono);font-size:12px;letter-spacing:.3em;
+  color:var(--red-bright);text-transform:uppercase;margin-bottom:24px;
+  opacity:0;transform:translateY(16px);
+}
+.cta-title{
+  font-size:clamp(34px,4.5vw,50px);font-weight:900;line-height:1.2;
+  margin-bottom:18px;letter-spacing:-.025em;
+  opacity:0;transform:translateY(20px);
+}
+.cta-title .hl{color:var(--yellow)}
+.cta-desc{
+  font-size:17px;line-height:1.75;color:var(--text-60);margin-bottom:12px;
+  opacity:0;transform:translateY(16px);
+}
+.cta-micro{
+  font-size:13px;color:var(--text-40);margin-bottom:40px;
+  opacity:0;transform:translateY(12px);
+}
+.cta-buttons{
+  display:flex;justify-content:center;gap:16px;
+  opacity:0;transform:translateY(16px);
+}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:16px 36px;background:var(--red-bright);color:#fff;
+  font-size:16px;font-weight:800;border-radius:8px;
+  transition:transform .25s var(--ease-out),box-shadow .25s;
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 28px var(--red-glow);
+}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:16px 36px;color:var(--text-white);
+  font-size:16px;font-weight:700;border-radius:8px;
+  border:1px solid rgba(255,255,255,.15);
+  transition:border-color .25s,background .25s;
+}
+.btn-secondary:hover{
+  border-color:rgba(255,255,255,.3);
+  background:rgba(255,255,255,.04);
+}
+
+/* ================================================================
+   12. FOOTER
+   ================================================================ */
+.footer{
+  padding:48px 80px;border-top:1px solid rgba(255,255,255,.04);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.footer-left{
+  font-family:var(--ff-mono);font-size:11px;color:var(--text-40);letter-spacing:.1em;
+}
+.footer-right{font-size:12px;color:var(--text-40)}
+.footer-right a{color:var(--red-bright)}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     GLOBAL: Scroll Progress + Nav + Floating CTA
+     ============================================================ -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<nav class="nav" id="nav">
+  <div class="nav-logo">DREAMPLEX <b>DETECTIVE</b> BUREAU</div>
+  <ul class="nav-links">
+    <li><a href="#roles">Briefing</a></li>
+    <li><a href="#roadmap">6 Sessions</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#proof">Safety</a></li>
+    <li><a href="#cta" class="nav-cta-btn">도입 문의</a></li>
+  </ul>
+</nav>
+
+<button class="floating-cta" id="floatingCta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">
+  도입 상담 신청 →
+</button>
+
+<!-- ============================================================
+     S1: HERO
+     ============================================================ -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-watermark">CLASSIFIED</div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      <span class="hero-badge-text">Active Investigation</span>
+    </div>
+    <p class="hero-file-no" id="heroFileNo">FILE NO. DPLX-26-UNSOLVED &ensp;|&ensp; STATUS : OPEN</p>
+    <h1 class="hero-title">수업이 아니라<br><span class="accent">사건 파일</span>입니다.</h1>
+    <p class="hero-sub">기존의 진로·적성 검사라는 구시대적 프레임은 폐기되었습니다.<br>학생은 신입 수사관이 되어 6차시에 걸친 정밀 단서 채집 임무를 수행합니다.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" data-count="6">0</div>
+        <div class="hero-stat-label">Total Cases</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" data-count="10">0</div>
+        <div class="hero-stat-label">Immersion Systems</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" data-count="0">0</div>
+        <div class="hero-stat-label">Forced Talk</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Scroll to investigate</span>
+    <div class="scroll-cue-line"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S2: ROLE TRANSFORM
+     ============================================================ -->
+<section class="section roles" id="roles">
+  <div class="section-inner">
+    <p class="section-label">01. Operation Briefing</p>
+    <h2 class="section-title">교실의 모든 것이<br>수사본부로 바뀝니다</h2>
+    <p class="section-desc">학생도, 강사도, 공간도, 도구도 — 모든 역할이 전환됩니다.<br>카드를 클릭해 새로운 정체를 확인하세요.</p>
+
+    <div class="role-grid">
+      <div class="role-card" data-role="1">
+        <div class="role-card-inner">
+          <div class="role-card-face role-front">
+            <div class="r-icon">👤</div>
+            <div class="r-tag">Before</div>
+            <div class="r-name">학생</div>
+          </div>
+          <div class="role-card-face role-back">
+            <div class="r-tag">After</div>
+            <div class="r-name">신입 수사관</div>
+            <div class="r-desc">기밀 봉투를 받고, ID를 발급받아<br>수사에 착수합니다</div>
+          </div>
+        </div>
+        <div class="role-arrow">▶</div>
+      </div>
+
+      <div class="role-card" data-role="2">
+        <div class="role-card-inner">
+          <div class="role-card-face role-front">
+            <div class="r-icon">🎓</div>
+            <div class="r-tag">Before</div>
+            <div class="r-name">강사</div>
+          </div>
+          <div class="role-card-face role-back">
+            <div class="r-tag">After</div>
+            <div class="r-name">수석 수사관</div>
+            <div class="r-desc">브리핑을 주도하고 수사 흐름을<br>안전하게 운영합니다</div>
+          </div>
+        </div>
+        <div class="role-arrow">▶</div>
+      </div>
+
+      <div class="role-card" data-role="3">
+        <div class="role-card-inner">
+          <div class="role-card-face role-front">
+            <div class="r-icon">🏫</div>
+            <div class="r-tag">Before</div>
+            <div class="r-name">교실</div>
+          </div>
+          <div class="role-card-face role-back">
+            <div class="r-tag">After</div>
+            <div class="r-name">프로파일링 본부</div>
+            <div class="r-desc">일반 교실이 수사 기밀이 오가는<br>비밀 본부로 변합니다</div>
+          </div>
+        </div>
+        <div class="role-arrow">▶</div>
+      </div>
+
+      <div class="role-card" data-role="4">
+        <div class="role-card-inner">
+          <div class="role-card-face role-front">
+            <div class="r-icon">📝</div>
+            <div class="r-tag">Before</div>
+            <div class="r-name">활동지</div>
+          </div>
+          <div class="role-card-face role-back">
+            <div class="r-tag">After</div>
+            <div class="r-name">수사일지 · 검거율</div>
+            <div class="r-desc">매 차시 증거물이 축적되어<br>최종 프로파일을 완성합니다</div>
+          </div>
+        </div>
+        <div class="role-arrow">▶</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S3: COMPARISON
+     ============================================================ -->
+<section class="section comparison" id="comparison">
+  <div class="section-inner">
+    <p class="section-label">02. Why It Wins</p>
+    <h2 class="section-title">기존 진로 수업과는<br>완전히 다릅니다</h2>
+    <p class="section-desc">같은 시간, 같은 교실 — 하지만 학생이 경험하는 것은 전혀 다른 차원입니다.</p>
+
+    <div class="comp-grid">
+      <div class="comp-row">
+        <div class="comp-old">
+          <span class="comp-old-tag">기존 방식</span>
+          <div class="comp-old-text">적성검사 결과지 통보</div>
+        </div>
+        <div class="comp-arrow"><div class="comp-arrow-icon">▶</div></div>
+        <div class="comp-new">
+          <span class="comp-new-tag">수사관 방식</span>
+          <div class="comp-new-text">능동적 단서 채집</div>
+          <div class="comp-new-desc">학생이 직접 자신의 증거를 수집하고 분석합니다</div>
+        </div>
+      </div>
+
+      <div class="comp-row">
+        <div class="comp-old">
+          <span class="comp-old-tag">기존 방식</span>
+          <div class="comp-old-text">발표 중심의 부담감</div>
+        </div>
+        <div class="comp-arrow"><div class="comp-arrow-icon">▶</div></div>
+        <div class="comp-new">
+          <span class="comp-new-tag">수사관 방식</span>
+          <div class="comp-new-text">철저한 비공개 개별 수사</div>
+          <div class="comp-new-desc">묵비권 보장 — 말하지 않을 자유가 있습니다</div>
+        </div>
+      </div>
+
+      <div class="comp-row">
+        <div class="comp-old">
+          <span class="comp-old-tag">기존 방식</span>
+          <div class="comp-old-text">1회성 동기부여 특강</div>
+        </div>
+        <div class="comp-arrow"><div class="comp-arrow-icon">▶</div></div>
+        <div class="comp-new">
+          <span class="comp-new-tag">수사관 방식</span>
+          <div class="comp-new-text">6차시 누적형 수사 스토리</div>
+          <div class="comp-new-desc">매 차시 단서가 쌓여 마지막에 프로파일이 완성됩니다</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S4: 6-SESSION ROADMAP
+     ============================================================ -->
+<section class="section roadmap" id="roadmap">
+  <div class="roadmap-progress-track">
+    <div class="roadmap-progress-fill" id="rmFill"></div>
+  </div>
+
+  <div class="section-inner">
+    <p class="section-label">03. Investigation Route</p>
+    <h2 class="section-title">증거가 하나씩 모일수록,<br>미래의 나는 더욱 선명해집니다</h2>
+    <p class="section-desc">학생 몰입 언어로 시작하지만, 실제로는 비공개 수사 · 산출물 축적 · 심리적 안전이 설계된 교실 운영 지도입니다.</p>
+
+    <div class="rm-grid">
+      <article class="case-card" data-step="1">
+        <div class="case-step">
+          <div class="case-step-num">01</div>
+          <span class="case-step-label">1차시 · 수습 → 3급</span>
+        </div>
+        <h3 class="case-title">심박수의 비밀</h3>
+        <p class="case-action">심장이 뛰는 순간을 채집하며 수사에 착수합니다. 학생은 자신의 흥미와 에너지가 어디서 오는지 첫 단서를 확보합니다.</p>
+        <span class="case-evidence">📋 증거물: 심박수 기록지</span>
+        <div class="case-bar"><div class="case-bar-fill" data-w="17"></div></div>
+      </article>
+
+      <article class="case-card" data-step="2">
+        <div class="case-step">
+          <div class="case-step-num">02</div>
+          <span class="case-step-label">2차시 · 3급 → 2급</span>
+        </div>
+        <h3 class="case-title">DNA 감정실</h3>
+        <p class="case-action">가치 카드 게임으로 핵심 기준 Top 3를 추출합니다. 나를 움직이는 진짜 DNA를 감정합니다.</p>
+        <span class="case-evidence">🧬 증거물: 가치 DNA 보고서</span>
+        <div class="case-bar"><div class="case-bar-fill" data-w="33"></div></div>
+      </article>
+
+      <article class="case-card" data-step="3">
+        <div class="case-step">
+          <div class="case-step-num">03</div>
+          <span class="case-step-label">3차시 · 2급 → 1급</span>
+        </div>
+        <h3 class="case-title">위기 상황실</h3>
+        <p class="case-action">STOP 프로토콜로 무너진 뒤 복귀하는 법을 확보합니다. 감정 조절과 회복탄력성을 훈련합니다.</p>
+        <span class="case-evidence">🚨 증거물: 위기 대응 매뉴얼</span>
+        <div class="case-bar"><div class="case-bar-fill" data-w="50"></div></div>
+      </article>
+
+      <article class="case-card" data-step="4">
+        <div class="case-step">
+          <div class="case-step-num">04</div>
+          <span class="case-step-label">4차시 · 1급 → 수석</span>
+        </div>
+        <h3 class="case-title">목격자를 찾아라</h3>
+        <p class="case-action">직업명이 아니라 미래의 하루 장면을 목격합니다. 구체적인 라이프스타일을 상상하고 기록합니다.</p>
+        <span class="case-evidence">👁️ 증거물: 목격자 진술서</span>
+        <div class="case-bar"><div class="case-bar-fill" data-w="67"></div></div>
+      </article>
+
+      <article class="case-card" data-step="5">
+        <div class="case-step">
+          <div class="case-step-num">05</div>
+          <span class="case-step-label">5차시 · 수석 → 대기</span>
+        </div>
+        <h3 class="case-title">행동 분석반</h3>
+        <p class="case-action">4스테이션 체험으로 재미와 몰입 패턴을 분석합니다. 몸으로 직접 겪으며 자기 데이터를 쌓습니다.</p>
+        <span class="case-evidence">📊 증거물: 행동 패턴 분석표</span>
+        <div class="case-bar"><div class="case-bar-fill" data-w="83"></div></div>
+      </article>
+
+      <article class="case-card" data-step="6">
+        <div class="case-step">
+          <div class="case-step-num">06</div>
+          <span class="case-step-label">6차시 · CASE CLOSED</span>
+        </div>
+        <h3 class="case-title">CASE CLOSED</h3>
+        <p class="case-action">모든 단서로 최종 몽타주와 14일 수사계획을 완성합니다. 프로파일러로 임명되며, 배지를 수여받습니다.</p>
+        <span class="case-evidence">🏆 증거물: 최종 프로파일 + 배지</span>
+        <div class="case-bar"><div class="case-bar-fill" data-w="100"></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S5: IMMERSION HARDWARE
+     ============================================================ -->
+<section class="section hardware" id="hardware">
+  <div class="section-inner">
+    <p class="section-label">04. Immersion Hardware</p>
+    <h2 class="section-title">몰입을 만드는<br>물리적 장치들</h2>
+    <p class="section-desc">디지털이 아닌 실물 장치가 수사 현장의 긴장감을 만듭니다.</p>
+
+    <div class="hw-grid">
+      <div class="hw-card">
+        <div class="hw-icon">📁</div>
+        <div class="hw-name">기밀 봉투</div>
+        <div class="hw-desc">차시별 미션이 담긴 봉인된 봉투.<br>수사관만 열 수 있습니다.</div>
+      </div>
+      <div class="hw-card">
+        <div class="hw-icon">🎧</div>
+        <div class="hw-name">음성 브리핑</div>
+        <div class="hw-desc">수석 수사관의 녹음된 작전 지시.<br>현장 긴장감을 극대화합니다.</div>
+      </div>
+      <div class="hw-card">
+        <div class="hw-icon">🪪</div>
+        <div class="hw-name">수사관 ID</div>
+        <div class="hw-desc">실물 ID 카드 발급.<br>역할 몰입의 첫 번째 트리거입니다.</div>
+      </div>
+      <div class="hw-card">
+        <div class="hw-icon">📈</div>
+        <div class="hw-name">계급 승진</div>
+        <div class="hw-desc">차시마다 계급이 오르며<br>성장을 체감합니다.</div>
+      </div>
+      <div class="hw-card">
+        <div class="hw-icon">⚖️</div>
+        <div class="hw-name">청문회</div>
+        <div class="hw-desc">갤러리 워크 형식의<br>비공개 상호 피드백 시간입니다.</div>
+      </div>
+      <div class="hw-card">
+        <div class="hw-icon">✅</div>
+        <div class="hw-name">증거 채택</div>
+        <div class="hw-desc">누적된 증거물이<br>최종 프로파일로 채택됩니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S6: PHOTO GALLERY (NEW)
+     ============================================================ -->
+<section class="section gallery" id="gallery">
+  <div class="section-inner">
+    <p class="section-label">05. Field Evidence</p>
+    <h2 class="section-title">실제 수사 현장 기록</h2>
+    <p class="section-desc">전국 학교 교실에서 진행된 실제 수업 현장입니다.</p>
+  </div>
+
+  <div class="gallery-strip-wrap">
+    <div class="gallery-strip" id="galleryStrip">
+      <div class="gallery-item">
+        <img src="./images/수업이아니라1.jpg" alt="수업 현장 1" loading="lazy">
+        <span class="gallery-caption">현장 수사 진행 중</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/THIS1.jpg" alt="수업 현장 2" loading="lazy">
+        <span class="gallery-caption">단서 채집 임무</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/확정1.jpg" alt="수업 현장 3" loading="lazy">
+        <span class="gallery-caption">프로파일링 본부</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/수업이아니라2.jpg" alt="수업 현장 4" loading="lazy">
+        <span class="gallery-caption">수사일지 작성</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/THIS2.jpg" alt="수업 현장 5" loading="lazy">
+        <span class="gallery-caption">증거 분석 중</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/확정2.jpg" alt="수업 현장 6" loading="lazy">
+        <span class="gallery-caption">CASE CLOSED</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/현수막제거_밝은배경_1.png" alt="수업 현장 7" loading="lazy">
+        <span class="gallery-caption">수사관 활동</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/현수막제거_밝은배경_2.png" alt="수업 현장 8" loading="lazy">
+        <span class="gallery-caption">팀 수사 현장</span>
+      </div>
+      <div class="gallery-item">
+        <img src="./images/현수막제거_밝은배경_3.png" alt="수업 현장 9" loading="lazy">
+        <span class="gallery-caption">최종 브리핑</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S7: PROOF / SAFETY
+     ============================================================ -->
+<section class="section proof" id="proof">
+  <div class="section-inner">
+    <p class="section-label">06. Operational Safety</p>
+    <h2 class="section-title">선생님이 안심하고<br>운영할 수 있는 구조</h2>
+    <p class="section-desc">몰입은 높이되 부담은 낮추었습니다. 심리적 안전과 현실적 운영 편의를 설계에 녹였습니다.</p>
+
+    <div class="proof-grid">
+      <div class="proof-card">
+        <div class="proof-icon">🤫</div>
+        <div class="proof-label">Safe Play</div>
+        <h3 class="proof-title">발표 강요 없음</h3>
+        <p class="proof-body">비공개 수사와 갤러리 워크 중심이라 내향적 학생도 끝까지 참여합니다. 조용한 아이도 빛나는 수업입니다.</p>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-icon">🛡️</div>
+        <div class="proof-label">Psychological Safety</div>
+        <h3 class="proof-title">묵비권 · 비교 금지</h3>
+        <p class="proof-body">말하지 않을 자유와 비교 금지 규칙을 명시해 자기이해 수업의 부담을 낮춥니다. 안전한 탐색 공간입니다.</p>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-icon">🏫</div>
+        <div class="proof-label">School Ready</div>
+        <h3 class="proof-title">일반교실에서 바로 운영</h3>
+        <p class="proof-body">준비물 부담 없이, 교실 안에서 수사본부 연출이 충분히 가능합니다.</p>
+        <div class="proof-chips">
+          <span class="proof-chip">A3 2장</span>
+          <span class="proof-chip">기밀 봉투 제공</span>
+          <span class="proof-chip">음성 브리핑</span>
+          <span class="proof-chip">수사관 ID</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="endorsement" id="endorsement">
+      <q>내향적인 아이들이 오히려 더 적극적으로 참여해서 놀랐습니다.</q>
+      <cite>— 서울 OO중학교 진로상담교사</cite>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S8: RESULTS SHOWCASE
+     ============================================================ -->
+<section class="section results" id="results">
+  <div class="section-inner">
+    <p class="section-label">07. Mission Accomplished</p>
+    <h2 class="section-title">6차시가 끝나면<br>학생에게 남는 것</h2>
+    <p class="section-desc">수사 종결과 함께, 학생은 자신만의 프로파일과 구체적인 역량 데이터를 얻게 됩니다.</p>
+
+    <div class="results-grid">
+      <div class="stamp-area">
+        <div class="case-closed-stamp" id="stamp">CASE<br>CLOSED</div>
+        <div class="id-card" id="idCard">
+          <div class="id-card-header">
+            <div class="id-card-org">Dreamplex Detective Bureau</div>
+            <div class="id-card-badge"></div>
+          </div>
+          <div class="id-card-body">
+            <div class="id-card-photo">👤</div>
+            <div class="id-card-info">
+              <div class="id-card-name">OOO 수사관</div>
+              <div class="id-card-meta">
+                ID: DPLX-2026-XXXX<br>
+                RANK: PROFILER<br>
+                STATUS: CASE CLOSED<br>
+                ISSUED: 202X.XX.XX
+              </div>
+            </div>
+          </div>
+          <div class="id-card-rank">
+            <div class="id-card-rank-label">Final Rank</div>
+            <div class="id-card-rank-value">프로파일러</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:20px;font-weight:800;margin-bottom:28px">습득 역량 (Acquired Skills)</h3>
+        <div class="skill-bars">
+          <div class="skill-bar">
+            <div class="skill-bar-head">
+              <span class="skill-bar-name">자기 인식 (Self-Awareness)</span>
+              <span class="skill-bar-val">92%</span>
+            </div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-w="92"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-bar-head">
+              <span class="skill-bar-name">가치 기반 의사결정</span>
+              <span class="skill-bar-val">88%</span>
+            </div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-w="88"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-bar-head">
+              <span class="skill-bar-name">감정 조절 & 회복탄력성</span>
+              <span class="skill-bar-val">85%</span>
+            </div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-w="85"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-bar-head">
+              <span class="skill-bar-name">진로 탐색 & 비전 설계</span>
+              <span class="skill-bar-val">90%</span>
+            </div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-w="90"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-bar-head">
+              <span class="skill-bar-name">자기주도 실행력</span>
+              <span class="skill-bar-val">87%</span>
+            </div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-w="87"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S9: CTA
+     ============================================================ -->
+<section class="cta-section" id="cta">
+  <div class="cta-inner">
+    <p class="cta-stamp">// Authorized Personnel Only //</p>
+    <h2 class="cta-title">우리 학교에<br><span class="hl">수사본부</span>를 설치하세요</h2>
+    <p class="cta-desc">일반 교실, 최소 준비물, 최대 몰입.<br>6차시만으로 학생들이 스스로 다음 차시를 기다리는 수업을 경험하세요.</p>
+    <p class="cta-micro">상담 소요시간 약 10분 · 부담 없이 편하게 문의하세요</p>
+    <div class="cta-buttons">
+      <a href="#" class="btn-primary">도입 상담 신청 →</a>
+      <a href="#" class="btn-secondary">📄 카탈로그 다운로드</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="footer-left">DREAMPLEX &copy; 2026 — ALL FILES CLASSIFIED</div>
+  <div class="footer-right">나를 찾는 수사관 · <a href="#">dreamplex.kr</a></div>
+</footer>
+
+<!-- ============================================================
+     SCRIPTS: GSAP + ScrollTrigger
+     ============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+/* ================================================================
+   INIT
+   ================================================================ */
+gsap.registerPlugin(ScrollTrigger);
+const ease = 'power3.out';
+
+/* ================================================================
+   GLOBAL — Scroll Progress Bar
+   ================================================================ */
+window.addEventListener('scroll', () => {
+  const p = (document.documentElement.scrollTop / (document.documentElement.scrollHeight - innerHeight)) * 100;
+  document.getElementById('scrollProgress').style.width = p + '%';
+}, { passive: true });
+
+/* ================================================================
+   GLOBAL — Nav scroll state
+   ================================================================ */
+ScrollTrigger.create({
+  start: 80,
+  onUpdate: (self) => {
+    document.getElementById('nav').classList.toggle('scrolled', self.scroll() > 80);
+  }
+});
+
+/* ================================================================
+   GLOBAL — Floating CTA (appears after hero)
+   ================================================================ */
+ScrollTrigger.create({
+  trigger: '.hero',
+  start: 'bottom 80%',
+  onEnter: () => {
+    const el = document.getElementById('floatingCta');
+    el.classList.add('visible');
+    setTimeout(() => el.classList.add('floating-cta-pulse'), 600);
+  },
+  onLeaveBack: () => {
+    const el = document.getElementById('floatingCta');
+    el.classList.remove('visible', 'floating-cta-pulse');
+  }
+});
+
+/* ================================================================
+   S1: HERO — Entry Timeline
+   ================================================================ */
+const heroTl = gsap.timeline({ defaults: { ease, duration: 0.7 } });
+heroTl
+  .to('.hero-badge',   { opacity: 1, y: 0, delay: 0.4 })
+  .to('.hero-file-no', { opacity: 1, y: 0, duration: 0.5 }, '-=0.35')
+  .to('.hero-title',   { opacity: 1, y: 0 }, '-=0.3')
+  .to('.hero-sub',     { opacity: 1, y: 0, duration: 0.6 }, '-=0.35')
+  .to('.hero-stats',   { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
+  .to('.scroll-cue',   { opacity: 1, duration: 0.5 }, '-=0.2');
+
+// Count-up
+document.querySelectorAll('.hero-stat-val').forEach(el => {
+  const target = +el.dataset.count;
+  if (target === 0) return;
+  gsap.to(el, {
+    textContent: target,
+    duration: 1.8, delay: 1.6, ease: 'power2.out',
+    snap: { textContent: 1 },
+    onUpdate() { el.textContent = Math.round(+el.textContent); }
+  });
+});
+
+// Parallax on scroll
+gsap.to('.hero-content', {
+  y: -120, opacity: 0.2,
+  scrollTrigger: {
+    trigger: '.hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: 1.2
+  }
+});
+
+/* ================================================================
+   S2: ROLE CARDS — Reveal + Auto-flip + Click toggle
+   ================================================================ */
+const roleCards = gsap.utils.toArray('.role-card');
+roleCards.forEach((card, i) => {
+  // Reveal
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.7,
+    delay: i * 0.12, ease,
+    scrollTrigger: { trigger: card, start: 'top 85%' }
+  });
+  // Arrow reveal
+  gsap.to(card.querySelector('.role-arrow'), {
+    opacity: 1, duration: 0.4,
+    delay: 0.5 + i * 0.12,
+    scrollTrigger: { trigger: card, start: 'top 85%' }
+  });
+  // Auto-flip
+  ScrollTrigger.create({
+    trigger: card, start: 'top 55%',
+    onEnter: () => gsap.delayedCall(0.3 + i * 0.35, () => card.classList.add('flipped'))
+  });
+  // Click toggle
+  card.addEventListener('click', () => card.classList.toggle('flipped'));
+});
+
+/* ================================================================
+   S3: COMPARISON — Pin + Scrub reveal
+   ================================================================ */
+const compRows = gsap.utils.toArray('.comp-row');
+const compTl = gsap.timeline({
+  scrollTrigger: {
+    trigger: '.comparison',
+    start: 'top top',
+    end: () => '+=' + (innerHeight * 1.8),
+    pin: true,
+    scrub: 1.2,
+    anticipatePin: 1
+  }
+});
+compRows.forEach((row, i) => {
+  compTl
+    .to(row, { opacity: 1, y: 0, duration: 1, ease }, i * 1.6)
+    .to(row.querySelector('.comp-arrow-icon'), {
+      scale: 1, duration: 0.5, ease: 'back.out(2.5)'
+    }, i * 1.6 + 0.3);
+});
+
+/* ================================================================
+   S4: ROADMAP — Scroll-linked progress
+   ================================================================ */
+// Sidebar fill
+ScrollTrigger.create({
+  trigger: '.roadmap',
+  start: 'top bottom',
+  end: 'bottom top',
+  onUpdate: (self) => {
+    document.getElementById('rmFill').style.height = (self.progress * 100) + '%';
+  }
+});
+
+// Cards + bar fill
+gsap.utils.toArray('.case-card').forEach((card, i) => {
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: card, start: 'top 82%' }
+  });
+  tl.to(card, { opacity: 1, y: 0, duration: 0.65, ease });
+  const fill = card.querySelector('.case-bar-fill');
+  if (fill) tl.to(fill, { width: fill.dataset.w + '%', duration: 1, ease: 'power2.out' }, '-=0.25');
+});
+
+/* ================================================================
+   S5: HARDWARE — Dealing animation
+   ================================================================ */
+gsap.utils.toArray('.hw-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, x: 0, rotation: 0, duration: 0.55,
+    delay: i * 0.1, ease,
+    scrollTrigger: { trigger: card, start: 'top 88%' }
+  });
+});
+
+/* ================================================================
+   S6: GALLERY — Horizontal scroll on pin
+   ================================================================ */
+const strip = document.getElementById('galleryStrip');
+const galleryItems = gsap.utils.toArray('.gallery-item');
+
+// Initial reveal
+galleryItems.forEach((item, i) => {
+  gsap.to(item, {
+    opacity: 1, x: 0, duration: 0.6,
+    delay: i * 0.08, ease,
+    scrollTrigger: { trigger: '.gallery', start: 'top 75%' }
+  });
+});
+
+// Horizontal scroll
+gsap.to(strip, {
+  x: () => -(strip.scrollWidth - strip.parentElement.clientWidth + 80),
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.gallery',
+    start: 'top 15%',
+    end: () => '+=' + strip.scrollWidth,
+    pin: true,
+    scrub: 1,
+    anticipatePin: 1,
+    invalidateOnRefresh: true
+  }
+});
+
+/* ================================================================
+   S7: PROOF — Stagger reveal + Endorsement
+   ================================================================ */
+gsap.utils.toArray('.proof-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.65, delay: i * 0.14, ease,
+    scrollTrigger: { trigger: card, start: 'top 85%' }
+  });
+});
+gsap.to('#endorsement', {
+  opacity: 1, y: 0, duration: 0.7, ease,
+  scrollTrigger: { trigger: '#endorsement', start: 'top 88%' }
+});
+
+/* ================================================================
+   S8: RESULTS — Stamp slam + ID card + Skill bars
+   ================================================================ */
+// Stamp
+ScrollTrigger.create({
+  trigger: '#stamp', start: 'top 72%',
+  onEnter: () => document.getElementById('stamp').classList.add('stamp-animate')
+});
+
+// ID Card — scroll-based 3D rotation
+gsap.to('#idCard', {
+  opacity: 1, rotateY: 0, rotateX: 0, duration: 1,
+  scrollTrigger: {
+    trigger: '#idCard', start: 'top 80%', end: 'top 40%',
+    scrub: 1
+  }
+});
+
+// Skill bars
+gsap.utils.toArray('.skill-bar').forEach((bar, i) => {
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: bar, start: 'top 90%' }
+  });
+  tl.to(bar, { opacity: 1, x: 0, duration: 0.45, delay: i * 0.08, ease });
+  const fill = bar.querySelector('.skill-bar-fill');
+  if (fill) tl.to(fill, { width: fill.dataset.w + '%', duration: 1.3, ease: 'power2.out' }, '-=0.15');
+});
+
+/* ================================================================
+   S9: CTA — Sequential reveal + breathing button
+   ================================================================ */
+const ctaTl = gsap.timeline({
+  scrollTrigger: { trigger: '.cta-section', start: 'top 68%' }
+});
+ctaTl
+  .to('.cta-stamp',   { opacity: 1, y: 0, duration: 0.5, ease })
+  .to('.cta-title',   { opacity: 1, y: 0, duration: 0.6, ease }, '-=0.25')
+  .to('.cta-desc',    { opacity: 1, y: 0, duration: 0.5, ease }, '-=0.25')
+  .to('.cta-micro',   { opacity: 1, y: 0, duration: 0.4, ease }, '-=0.2')
+  .to('.cta-buttons', { opacity: 1, y: 0, duration: 0.5, ease }, '-=0.15')
+  .add(() => {
+    gsap.to('.btn-primary', {
+      boxShadow: '0 8px 44px rgba(230,57,70,0.55)',
+      duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut'
+    });
+  });
+
+/* ================================================================
+   NAV — Smooth scroll
+   ================================================================ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
